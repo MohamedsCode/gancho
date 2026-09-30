@@ -97,6 +97,18 @@ function HookTransition() {
   return <div className="hook-transition" aria-hidden="true"><svg viewBox="0 0 1440 230" preserveAspectRatio="none"><path d="M0 65 C240 10 350 190 635 116 C850 60 1010 88 1185 35 C1280 6 1380 48 1440 16" /><path className="pull" d="M1185 35c-4 57-3 117-45 140-36 20-70-8-53-35 8-12 22-14 35-13" /><path className="tip" d="m1087 140 9-26 19 18" /></svg></div>;
 }
 
+function SkylineTransition() {
+  return <div className="skyline-transition" aria-hidden="true">
+    <Image
+      className="skyline-art"
+      src="/images/abu-dhabi-skyline.png"
+      alt=""
+      fill
+      sizes="100vw"
+    />
+  </div>;
+}
+
 function Menu({ content }: { content: PublicSiteContent }) {
   const categories = [...(content.trending.length ? [{ id: "trending", name: "Trending 🔥", slug: "trending", items: content.trending }] : []), ...content.menu];
   const [active, setActive] = useState(categories[0]?.id ?? "");
@@ -134,5 +146,5 @@ function MobileNav({ content }: { content: PublicSiteContent }) {
 export default function GanchoSite({ content }: { content: PublicSiteContent }) {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 760); return () => window.clearTimeout(timer); }, []);
-  return <><Loader hidden={loaded} /><div className={`page ${loaded ? "page-ready" : ""}`}><Header content={content} /><Hero content={content} /><Favorites content={content} /><HookTransition /><Menu content={content} /><Location content={content} /><Social content={content} /><About content={content} /><Footer content={content} /><MobileNav content={content} /></div></>;
+  return <><Loader hidden={loaded} /><div className={`page ${loaded ? "page-ready" : ""}`}><Header content={content} /><Hero content={content} /><Favorites content={content} /><HookTransition /><Menu content={content} /><Location content={content} /><Social content={content} /><About content={content} /><SkylineTransition /><Footer content={content} /><MobileNav content={content} /></div></>;
 }
