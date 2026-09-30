@@ -8,3 +8,8 @@ public/uploads/*
 !public/uploads/.gitkeep
 npm-debug.log*
 *.tsbuildinfo
+
+.vercel
+.env*.local
+
+.env*

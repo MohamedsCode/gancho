@@ -31,4 +31,4 @@ Website content, menu data, business details, hours and SEO settings are stored 
 
 SEO metadata is configured in `app/layout.tsx`, with crawler and install metadata in `app/robots.ts`, `app/sitemap.ts` and `app/manifest.ts`.
 
-Production requires a persistent database. Image uploads also require `MEDIA_UPLOAD_DIR` and `MEDIA_PUBLIC_BASE_URL`, or the storage adapter in `lib/media-storage.ts` should be replaced with the deployment provider's object storage implementation.
+Production uses PostgreSQL through `DATABASE_URL`. On Vercel, image uploads use the connected Vercel Blob store through short-lived OIDC credentials. Other hosts can provide `MEDIA_UPLOAD_DIR` and `MEDIA_PUBLIC_BASE_URL` for persistent filesystem storage.

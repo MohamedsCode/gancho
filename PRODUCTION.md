@@ -2,11 +2,11 @@
 
 ## Required configuration
 
-- Set `DATABASE_URL` to persistent storage. SQLite is suitable for a single persistent server; migrate the Prisma datasource to PostgreSQL before deploying to ephemeral or multi-instance infrastructure.
+- Set `DATABASE_URL` to a persistent PostgreSQL database.
 - Set a long random `AUTH_SECRET` and never expose it through a `NEXT_PUBLIC_` variable.
 - Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin without a trailing slash.
 - Set one-time `SEED_ADMIN_USERNAME` and `SEED_ADMIN_PASSWORD` values for the initial account. Run the seed once, then change the password in `/admin/settings`.
-- Configure persistent image storage with `MEDIA_UPLOAD_DIR` and an HTTPS `MEDIA_PUBLIC_BASE_URL`, or replace the adapter in `lib/media-storage.ts` with the hosting provider's object storage adapter.
+- Connect a Vercel Blob store for persistent image uploads. On other hosts, configure `MEDIA_UPLOAD_DIR` and an HTTPS `MEDIA_PUBLIC_BASE_URL`.
 
 ## Deployment
 

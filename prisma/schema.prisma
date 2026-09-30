@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -57,7 +57,7 @@ model SiteSettings {
   beanzEnabled      Boolean  @default(true)
   phone             String?
   whatsapp          String?
-  email              String?
+  email             String?
   updatedAt         DateTime @updatedAt
   updatedBy         String?
 }
@@ -89,22 +89,22 @@ model AboutContent {
 }
 
 model Location {
-  id            String  @id @default("main")
-  locationName  String
-  venueName     String?
-  building      String?
-  campus        String?
-  addressLine1  String?
-  addressLine2  String?
-  district      String?
-  city          String?
-  region        String?
-  country       String?
-  latitude      Float?
-  longitude     Float?
-  mapsUrl       String?
-  mapsEmbedUrl  String?
-  isVisible     Boolean @default(true)
+  id           String  @id @default("main")
+  locationName String
+  venueName    String?
+  building     String?
+  campus       String?
+  addressLine1 String?
+  addressLine2 String?
+  district     String?
+  city         String?
+  region       String?
+  country      String?
+  latitude     Float?
+  longitude    Float?
+  mapsUrl      String?
+  mapsEmbedUrl String?
+  isVisible    Boolean @default(true)
 }
 
 model OpeningHour {

@@ -1,4 +1,5 @@
 import "server-only";
+import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -20,7 +21,19 @@ class FilesystemMediaStorage implements MediaStorage {
   }
 }
 
+class VercelBlobMediaStorage implements MediaStorage {
+  async save(bytes: Uint8Array, storageKey: string) {
+    const blob = await put(`gancho-media/${storageKey}`, Buffer.from(bytes), {
+      access: "public",
+      addRandomSuffix: false,
+      contentType: "image/webp",
+    });
+    return { storageKey: blob.pathname, url: blob.url };
+  }
+}
+
 export function getMediaStorage(): MediaStorage {
+  if (process.env.BLOB_STORE_ID) return new VercelBlobMediaStorage();
   if (process.env.NODE_ENV === "production") {
     if (!process.env.MEDIA_UPLOAD_DIR || !process.env.MEDIA_PUBLIC_BASE_URL) throw new Error("Production media storage is not configured.");
     return new FilesystemMediaStorage(process.env.MEDIA_UPLOAD_DIR, process.env.MEDIA_PUBLIC_BASE_URL);
