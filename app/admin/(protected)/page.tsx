@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { getPublicSiteContent } from "@/lib/content";
+import PageHeader from "../components/PageHeader";
+
+export default async function DashboardPage() {
+  const [items, categories, trending, media, settings, site] = await Promise.all([db.menuItem.count(), db.menuCategory.count(), db.menuItem.count({ where: { isTrending: true } }), db.mediaAsset.count(), db.siteSettings.findUniqueOrThrow({ where: { id: "main" } }), getPublicSiteContent()]);
+  return <div className="admin-page"><PageHeader title="Dashboard" description="Website content, menu data and business details are managed here." action={<Link className="admin-button secondary" href="/" target="_blank">Preview website ↗</Link>} /><div className="admin-grid three"><div className="admin-card admin-stat"><span>Menu items</span><strong>{items}</strong></div><div className="admin-card admin-stat"><span>Categories</span><strong>{categories}</strong></div><div className="admin-card admin-stat"><span>Trending</span><strong>{trending}</strong></div><div className="admin-card admin-stat"><span>Cafe status</span><strong>{site.hours.status.label}</strong><small>{site.hours.status.today}</small></div><div className="admin-card admin-stat"><span>Location</span><strong style={{ fontSize: 24 }}>{site.location.locationName}</strong><small>{site.location.heroLocation}</small></div><div className="admin-card admin-stat"><span>Media assets</span><strong>{media}</strong></div></div><section className="admin-card"><h2>Single source of truth</h2><p>Every public page reads from the same database records edited in this dashboard. Changes to hours, location, menu items, links, and SEO are reflected everywhere they appear.</p><p><small>Last settings update: {settings.updatedAt.toLocaleString("en-AE", { timeZone: settings.timezone })}{settings.updatedBy ? ` by ${settings.updatedBy}` : ""}</small></p></section></div>;
+}

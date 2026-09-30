@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model SiteSettings {
+  id                String   @id @default("main")
+  cafeName          String
+  shortName         String
+  defaultCurrency   String   @default("AED")
+  timezone          String   @default("Asia/Dubai")
+  siteTitle         String
+  siteDescription   String
+  logoUrl           String
+  socialImageUrl    String
+  instagramUrl      String?
+  instagramUsername String?
+  instagramImageUrl String?
+  instagramEnabled  Boolean  @default(true)
+  beanzUrl          String?
+  beanzTitle        String?
+  beanzDescription  String?
+  beanzCta          String?
+  beanzEnabled      Boolean  @default(true)
+  phone             String?
+  whatsapp          String?
+  email              String?
+  updatedAt         DateTime @updatedAt
+  updatedBy         String?
+}
+
+model HeroContent {
+  id               String  @id @default("main")
+  eyebrow          String?
+  title            String
+  emphasizedText   String?
+  subtitle         String?
+  imageUrl         String?
+  imageAlt         String?
+  primaryCtaText   String?
+  primaryCtaHref   String?
+  secondaryCtaText String?
+  secondaryCtaHref String?
+  promoBadge       String?
+  promoEnabled     Boolean @default(false)
+}
+
+model AboutContent {
+  id        String  @id @default("main")
+  eyebrow   String?
+  heading   String
+  body      String
+  imageUrl  String?
+  imageAlt  String?
+  isVisible Boolean @default(true)
+}
+
+model Location {
+  id            String  @id @default("main")
+  locationName  String
+  venueName     String?
+  building      String?
+  campus        String?
+  addressLine1  String?
+  addressLine2  String?
+  district      String?
+  city          String?
+  region        String?
+  country       String?
+  latitude      Float?
+  longitude     Float?
+  mapsUrl       String?
+  mapsEmbedUrl  String?
+  isVisible     Boolean @default(true)
+}
+
+model OpeningHour {
+  id              String  @id @default(cuid())
+  dayOfWeek       Int     @unique
+  isOpen          Boolean @default(true)
+  openTime        String?
+  closeTime       String?
+  secondOpenTime  String?
+  secondCloseTime String?
+  note            String?
+  displayOrder    Int
+}
+
+model SpecialHour {
+  id              String   @id @default(cuid())
+  date            DateTime @unique
+  isClosed        Boolean  @default(false)
+  openTime        String?
+  closeTime       String?
+  secondOpenTime  String?
+  secondCloseTime String?
+  note            String?
+}
+
+model MenuCategory {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  displayOrder Int
+  isVisible    Boolean    @default(true)
+  items        MenuItem[]
+}
+
+model MenuItem {
+  id            String       @id @default(cuid())
+  name          String
+  slug          String       @unique
+  description   String?
+  price         Decimal
+  imageUrl      String?
+  imageAlt      String?
+  categoryId    String
+  isAvailable   Boolean      @default(true)
+  isTrending    Boolean      @default(false)
+  isFeatured    Boolean      @default(false)
+  badge         String?
+  displayOrder  Int
+  trendingOrder Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, displayOrder])
+  @@index([isTrending, trendingOrder])
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  url        String   @unique
+  storageKey String   @unique
+  filename   String
+  mimeType   String
+  size       Int
+  width      Int?
+  height     Int?
+  altText    String?
+  createdAt  DateTime @default(now())
+}
