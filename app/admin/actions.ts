@@ -1,12 +1,11 @@
 "use server";
 
-import { unlink } from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getMediaStorage } from "@/lib/media-storage";
 import type { ActionState } from "./components/AdminForm";
 
 const text = (max = 500) => z.string().trim().min(1, "This field is required.").max(max);
@@ -230,11 +229,7 @@ export async function deleteMedia(formData: FormData) {
   const asset = await db.mediaAsset.findUniqueOrThrow({ where: { id } });
   const [hero, about, item, settings] = await Promise.all([db.heroContent.count({ where: { imageUrl: asset.url } }), db.aboutContent.count({ where: { imageUrl: asset.url } }), db.menuItem.count({ where: { imageUrl: asset.url } }), db.siteSettings.count({ where: { OR: [{ logoUrl: asset.url }, { socialImageUrl: asset.url }, { instagramImageUrl: asset.url }] } })]);
   if (hero + about + item + settings > 0) redirect("/admin/media?error=in-use");
-  if (asset.url.startsWith("/uploads/")) {
-    const root = path.resolve(process.cwd(), "public", "uploads");
-    const target = path.resolve(root, asset.url.slice("/uploads/".length));
-    if (target.startsWith(`${root}${path.sep}`)) await unlink(target).catch(() => undefined);
-  }
+  await getMediaStorage().delete(asset.storageKey);
   await db.mediaAsset.delete({ where: { id } });
   refresh("/admin/media");
 }

@@ -1,12 +1,13 @@
 import "server-only";
-import { put } from "@vercel/blob";
-import { mkdir, writeFile } from "node:fs/promises";
+import { del, put } from "@vercel/blob";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export type StoredMedia = { url: string; storageKey: string };
 
 export interface MediaStorage {
   save(bytes: Uint8Array, storageKey: string): Promise<StoredMedia>;
+  delete(storageKey: string): Promise<void>;
 }
 
 class FilesystemMediaStorage implements MediaStorage {
@@ -19,6 +20,12 @@ class FilesystemMediaStorage implements MediaStorage {
     await writeFile(target, bytes, { flag: "wx" });
     return { storageKey, url: `${this.publicBase.replace(/\/$/, "")}/${storageKey}` };
   }
+  async delete(storageKey: string) {
+    const directory = path.resolve(this.directory);
+    const target = path.resolve(directory, storageKey);
+    if (!target.startsWith(`${directory}${path.sep}`)) throw new Error("Invalid media path.");
+    await unlink(target).catch(() => undefined);
+  }
 }
 
 class VercelBlobMediaStorage implements MediaStorage {
@@ -29,6 +36,9 @@ class VercelBlobMediaStorage implements MediaStorage {
       contentType: "image/webp",
     });
     return { storageKey: blob.pathname, url: blob.url };
+  }
+  async delete(storageKey: string) {
+    await del(storageKey);
   }
 }
 
