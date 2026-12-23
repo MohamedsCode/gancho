@@ -13,3 +13,7 @@ npm-debug.log*
 .env*.local
 
 .env*
+
+# Editor and assistant notes
+AGENTS.md
+CLAUDE.md
